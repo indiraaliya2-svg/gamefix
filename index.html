@@ -9,149 +9,233 @@
     <style>
         html,body{margin:0;padding:0;height:100%;width:100%;overflow:auto;font-family:'Nunito',sans-serif}
         .game-wrap{width:100%;min-height:100%;background:linear-gradient(135deg,#ffecd2 0%,#fcb69f 50%,#ff9a9e 100%)}
-        h1,h2,h3,.fredoka{font-family:'Fredoka One',cursive}
-        .board-cell{position:relative;width:100%;aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;border:2px solid rgba(255,255,255,.4);box-shadow:inset 0 -2px 4px rgba(0,0,0,.1)}
-        .cell-snake{background:#ff6b6b !important;color:#fff}
-        .cell-ladder{background:#2ecc71 !important;color:#fff}
-        .pion{width:24px;height:24px;border-radius:50%;position:absolute;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);z-index:10;display:flex;align-items:center;justify-content:center;font-size:12px}
-        .dice{width:80px;height:80px;background:#fff;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:36px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.2)}
-        .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:100}
+        .fredoka{font-family:'Fredoka One',cursive}
+        .board-cell{position:relative;width:100%;aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;border:2px solid rgba(255,255,255,.4);background:white;}
+        .cell-snake{background:#ff7675 !important; color: white;}
+        .cell-ladder{background:#55efc4 !important; color: white;}
+        .pion{width:28px;height:28px;border-radius:50%;position:absolute;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);z-index:10;display:flex;align-items:center;justify-content:center;font-weight:bold;color:white;}
+        .dice{width:80px;height:80px;background:#fff;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:36px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.2);transition: transform 0.1s;}
+        .dice:active{transform: scale(0.9);}
+        .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.8);display:none;align-items:center;justify-content:center;z-index:100;}
         .modal-overlay.show{display:flex}
-        .modal-box{background:#fff;border-radius:20px;padding:24px;max-width:420px;width:90%;text-align:center}
-        .btn-answer{padding:10px;border-radius:12px;border:2px solid #ddd;margin:5px 0;width:100%;cursor:pointer;text-align:left}
-        .btn-answer:hover{background:#f0f7ff}
+        .modal-box{background:#fff;border-radius:20px;padding:25px;max-width:400px;width:90%;text-align:center;box-shadow: 0 10px 25px rgba(0,0,0,0.2);}
+        .btn-answer{padding:12px;border-radius:12px;border:2px solid #3498db;margin:8px 0;width:100%;cursor:pointer;font-weight:bold;transition:all 0.2s;}
+        .btn-answer:hover{background:#ebf5fb;}
     </style>
 </head>
 <body class="h-full">
-    <div class="game-wrap" id="gameWrap">
-        <div class="text-center pt-4 pb-2 px-4">
-            <h1 class="text-3xl text-white drop-shadow-lg fredoka">🎮 Ular Tangga Edukatif 🎮</h1>
-            <p class="text-white font-bold text-sm mt-1">Belajar sambil bermain!</p>
+    <div class="game-wrap pb-10">
+        <div class="text-center pt-6 pb-4">
+            <h1 class="text-3xl md:text-4xl text-white drop-shadow-lg fredoka">🐍 Ular Tangga Edukatif 🪜</h1>
+            <p class="text-white font-bold opacity-90">Jawab benar untuk tetap maju!</p>
         </div>
 
-        <div class="flex flex-col lg:flex-row gap-4 px-4 pb-4 max-w-5xl mx-auto">
-            <!-- Papan Permainan -->
-            <div class="flex-1">
-                <div id="board" class="grid grid-cols-6 gap-1 p-3 bg-white/30 rounded-2xl backdrop-blur-sm shadow-xl"></div>
+        <div class="flex flex-col lg:flex-row gap-6 px-4 max-w-6xl mx-auto items-start">
+            <!-- PAPAN -->
+            <div class="flex-1 w-full flex justify-center">
+                <div id="board" class="grid grid-cols-6 gap-2 p-3 bg-white/30 rounded-2xl backdrop-blur-sm shadow-2xl" style="width: 100%; max-width: 500px;">
+                    <!-- Kotak akan dibuat oleh JS -->
+                </div>
             </div>
 
-            <!-- Kontrol -->
-            <div class="lg:w-72 flex flex-col gap-3">
-                <div class="bg-white/80 rounded-2xl p-4 text-center shadow-lg">
-                    <p id="turnLabel" class="fredoka text-lg mb-2">Giliran: Pemain 1</p>
+            <!-- KONTROL -->
+            <div class="lg:w-80 w-full flex flex-col gap-4">
+                <div class="bg-white/90 rounded-2xl p-6 text-center shadow-xl">
+                    <p id="turnLabel" class="fredoka text-xl mb-4 text-orange-600">Giliran: Pemain 1</p>
                     <div class="dice mx-auto" id="diceBtn" onclick="rollDice()">🎲</div>
-                    <p id="diceResult" class="mt-2 font-bold text-gray-500 text-sm">Klik dadu!</p>
+                    <p class="mt-4 text-gray-500 font-bold">Klik Dadu untuk Jalan</p>
                 </div>
-                <div class="bg-white/80 rounded-2xl p-3 shadow-lg">
-                    <h3 class="fredoka text-center mb-2">⭐ Skor</h3>
+                
+                <div class="bg-white/90 rounded-2xl p-4 shadow-xl">
+                    <h3 class="fredoka text-center mb-2 border-b pb-2">⭐ Papan Skor</h3>
                     <div id="scoreBoard" class="flex flex-col gap-2"></div>
                 </div>
-                <button onclick="toggleSound()" id="soundBtn" class="bg-white rounded-xl p-2 font-bold shadow">🔊 Musik: ON</button>
+
+                <button onclick="toggleSound()" id="soundBtn" class="bg-white rounded-xl p-3 font-bold shadow-lg hover:bg-gray-100 transition">🔊 Suara: ON</button>
             </div>
         </div>
     </div>
 
-    <!-- Modals -->
-    <div class="modal-overlay" id="questionModal"><div class="modal-box" id="questionBox"></div></div>
+    <!-- MODAL PERTANYAAN -->
+    <div class="modal-overlay" id="questionModal">
+        <div class="modal-box">
+            <h2 class="fredoka text-2xl mb-4 text-blue-600">Uji Wawasan!</h2>
+            <p id="qText" class="text-lg font-bold mb-6 text-gray-700"></p>
+            <div id="qOptions"></div>
+        </div>
+    </div>
+
+    <!-- MODAL FINISH -->
     <div class="modal-overlay" id="finishModal">
         <div class="modal-box">
-            <h2 class="fredoka text-3xl mb-4">🏁 Selesai!</h2>
-            <button onclick="location.reload()" class="bg-blue-500 text-white px-6 py-2 rounded-xl">Main Lagi</button>
+            <h2 class="fredoka text-3xl mb-4 text-green-600">🏆 HORE! MENANG!</h2>
+            <p id="winnerName" class="text-xl font-bold mb-6"></p>
+            <button onclick="location.reload()" class="bg-blue-500 text-white px-8 py-3 rounded-2xl font-bold shadow-lg">Main Lagi!</button>
         </div>
     </div>
 
     <script>
-        // 1. Audio Setup
+        // --- KONFIGURASI SUARA ---
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         let soundOn = true;
-        function playTone(f, d, t='sine') {
+        function playSfx(freq, type, dur) {
             if(!soundOn) return;
-            const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-            o.type = t; o.frequency.value = f; g.gain.value = 0.1;
-            o.connect(g); g.connect(audioCtx.destination);
-            o.start(); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d);
-            o.stop(audioCtx.currentTime + d);
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type; osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(); 
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+            osc.stop(audioCtx.currentTime + dur);
         }
 
-        // 2. Game Config
-        const TOTAL = 30, PLAYERS = 2;
-        const SNAKES = {27:8, 21:4, 17:3};
-        const LADDERS = {2:12, 6:16, 11:22};
-        let positions = Array(PLAYERS).fill(1);
-        let currentPlayer = 0;
-        let isRolling = false;
+        // --- DATA GAME ---
+        const TOTAL_KOTAK = 30;
+        const SNAKES = {27: 5, 21: 10, 15: 3};
+        const LADDERS = {4: 14, 8: 18, 12: 24};
+        const PLAYERS_COUNT = 2;
+        let playerPositions = Array(PLAYERS_COUNT).fill(1);
+        let playerScores = Array(PLAYERS_COUNT).fill(0);
+        let turn = 0;
+        let isMoving = false;
 
-        // 3. Build Board
-        function buildBoard() {
+        const KUIS = [
+            { q: "5 + 7 = ...", o: ["11", "12", "13"], a: 1 },
+            { q: "Ibukota Indonesia adalah...", o: ["Jakarta", "Bandung", "Surabaya"], a: 0 },
+            { q: "Hewan yang memakan rumput disebut...", o: ["Karnivora", "Herbivora", "Omnivora"], a: 1 },
+            { q: "Matahari terbit dari sebelah...", o: ["Barat", "Utara", "Timur"], a: 2 },
+            { q: "20 : 4 = ...", o: ["4", "5", "6"], a: 1 }
+        ];
+
+        // --- LOGIKA VISUAL ---
+        function init() {
             const board = document.getElementById('board');
             board.innerHTML = '';
-            for(let i=TOTAL; i>=1; i--) {
-                const div = document.createElement('div');
-                div.className = 'board-cell bg-white';
-                div.id = 'cell-' + i;
-                if(SNAKES[i]) div.classList.add('cell-snake');
-                if(LADDERS[i]) div.classList.add('cell-ladder');
-                div.innerHTML = `<span>${i}</span>`;
-                board.appendChild(div);
+            for(let i = TOTAL_KOTAK; i >= 1; i--) {
+                const cell = document.createElement('div');
+                cell.className = 'board-cell';
+                cell.id = 'cell-' + i;
+                if(SNAKES[i]) cell.classList.add('cell-snake');
+                if(LADDERS[i]) cell.classList.add('cell-ladder');
+                cell.innerHTML = `<span>${i}</span>`;
+                board.appendChild(cell);
             }
+            updateScoreBoard();
             renderPions();
-            buildScoreBoard();
         }
 
-        function buildScoreBoard() {
+        function updateScoreBoard() {
             const sb = document.getElementById('scoreBoard');
-            sb.innerHTML = '';
-            for(let i=0; i<PLAYERS; i++) {
-                sb.innerHTML += `<div class="p-2 border-b">Pemain ${i+1}: <span id="pts-${i}">0</span></div>`;
-            }
+            sb.innerHTML = playerPositions.map((pos, i) => `
+                <div class="flex justify-between font-bold p-2 ${turn === i ? 'bg-orange-100 rounded-lg border-l-4 border-orange-500' : ''}">
+                    <span>Pemain ${i+1} (Kotak ${pos})</span>
+                    <span class="text-blue-600">${playerScores[i]} Poin</span>
+                </div>
+            `).join('');
         }
 
         function renderPions() {
             document.querySelectorAll('.pion').forEach(p => p.remove());
-            positions.forEach((pos, i) => {
+            playerPositions.forEach((pos, i) => {
                 const cell = document.getElementById('cell-' + pos);
                 const p = document.createElement('div');
                 p.className = 'pion';
-                p.style.backgroundColor = i === 0 ? 'red' : 'blue';
+                p.style.backgroundColor = i === 0 ? '#e74c3c' : '#3498db';
+                p.style.bottom = i === 0 ? '5px' : 'auto';
+                p.style.top = i === 1 ? '5px' : 'auto';
                 p.innerText = i + 1;
                 cell.appendChild(p);
             });
         }
 
-        // 4. Game Logic
+        // --- LOGIKA PERMAINAN ---
         async function rollDice() {
-            if(isRolling) return;
-            isRolling = true;
-            if(audioCtx.state === 'suspended') audioCtx.resume();
+            if(isMoving) return;
+            isMoving = true;
             
-            const val = Math.floor(Math.random() * 6) + 1;
-            document.getElementById('diceBtn').innerText = val;
-            playTone(440, 0.2);
+            const roll = Math.floor(Math.random() * 6) + 1;
+            document.getElementById('diceBtn').innerText = roll;
+            playSfx(400, 'square', 0.2);
 
-            positions[currentPlayer] += val;
-            if(positions[currentPlayer] >= TOTAL) {
-                positions[currentPlayer] = TOTAL;
-                document.getElementById('finishModal').classList.add('show');
+            let oldPos = playerPositions[turn];
+            let newPos = oldPos + roll;
+            if(newPos > TOTAL_KOTAK) newPos = TOTAL_KOTAK;
+
+            // Animasi Gerak
+            for(let step = oldPos + 1; step <= newPos; step++) {
+                playerPositions[turn] = step;
+                renderPions();
+                playSfx(600, 'sine', 0.05);
+                await new Promise(r => setTimeout(r, 200));
             }
 
-            // Cek Ular/Tangga
-            const pos = positions[currentPlayer];
-            if(SNAKES[pos]) { positions[currentPlayer] = SNAKES[pos]; playTone(200, 0.5, 'sawtooth'); }
-            if(LADDERS[pos]) { positions[currentPlayer] = LADDERS[pos]; playTone(600, 0.5); }
+            if(newPos === TOTAL_KOTAK) {
+                document.getElementById('winnerName').innerText = "Pemain " + (turn + 1);
+                document.getElementById('finishModal').classList.add('show');
+                return;
+            }
 
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const qData = KUIS[Math.floor(Math.random() * KUIS.length)];
+            const modal = document.getElementById('questionModal');
+            document.getElementById('qText').innerText = qData.q;
+            const optionsDiv = document.getElementById('qOptions');
+            optionsDiv.innerHTML = '';
+
+            qData.o.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-answer';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(idx, qData.a);
+                optionsDiv.appendChild(btn);
+            });
+            modal.classList.add('show');
+        }
+
+        function checkAnswer(chosen, correct) {
+            const modal = document.getElementById('questionModal');
+            let currentPos = playerPositions[turn];
+
+            if(chosen === correct) {
+                playSfx(880, 'sine', 0.3); // Suara Benar
+                playerScores[turn] += 10;
+                // Cek apakah ada tangga/ular
+                if(LADDERS[currentPos]) {
+                    playerPositions[turn] = LADDERS[currentPos];
+                    alert("Benar! Kamu naik tangga ke kotak " + LADDERS[currentPos]);
+                } else if(SNAKES[currentPos]) {
+                    // Karena benar, kita beri bonus tidak jadi turun ular atau turun tapi sedikit
+                    alert("Benar! Kamu selamat dari serangan ular!");
+                }
+            } else {
+                playSfx(150, 'sawtooth', 0.4); // Suara Salah
+                if(SNAKES[currentPos]) {
+                    playerPositions[turn] = SNAKES[currentPos];
+                    alert("Salah! Kamu digigit ular ke kotak " + SNAKES[currentPos]);
+                } else {
+                    alert("Salah! Jawaban yang benar adalah: " + KUIS.find(k => k.q === document.getElementById('qText').innerText).o[correct]);
+                }
+            }
+
+            modal.classList.remove('show');
+            turn = (turn + 1) % PLAYERS_COUNT;
+            document.getElementById('turnLabel').innerText = `Giliran: Pemain ${turn + 1}`;
+            updateScoreBoard();
             renderPions();
-            currentPlayer = (currentPlayer + 1) % PLAYERS;
-            document.getElementById('turnLabel').innerText = `Giliran: Pemain ${currentPlayer + 1}`;
-            isRolling = false;
+            isMoving = false;
         }
 
         function toggleSound() {
             soundOn = !soundOn;
-            document.getElementById('soundBtn').innerText = soundOn ? '🔊 Musik: ON' : '🔇 Musik: OFF';
+            document.getElementById('soundBtn').innerText = soundOn ? '🔊 Suara: ON' : '🔇 Suara: OFF';
         }
 
-        // Jalankan saat start
-        window.onload = buildBoard;
+        init();
     </script>
 </body>
 </html>
